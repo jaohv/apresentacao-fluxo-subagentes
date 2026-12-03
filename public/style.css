@@ -83,8 +83,19 @@ button {
 #mensagem { margin: 0; min-height: 1.2em; }
 #mensagem.ok { color: var(--ok); }
 #mensagem.erro { color: var(--erro); }
+#agenda-mensagem.erro { color: var(--erro); }
 
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borda); }
 th { color: var(--suave); font-weight: 500; }
 td.vazio { color: var(--suave); text-align: center; padding: 1.5rem; }
+
+/* Agenda do dia */
+.agenda { list-style: none; padding: 0; margin: 0; }
+.horario-ocupado { display: flex; flex-direction: column; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; border-left: 4px solid var(--destaque); background: var(--cartao); }
+.agenda-vazia { color: var(--suave); }
+.suave { color: var(--suave); }
+
+@media (max-width: 480px) {
+  .linha { grid-template-columns: 1fr; }
+}

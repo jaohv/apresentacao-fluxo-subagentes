@@ -7,7 +7,7 @@
 // Hoje o sistema NÃO impede duas reservas no mesmo horário — esse é o "bug" que o pedido resolve.
 
 const store = require('../store');
-const { ErroValidacao } = require('../erros');
+const { ErroConflito, ErroValidacao } = require('../erros');
 const { buscarSala } = require('./salas.service');
 
 // Formato aceito para início/fim: "AAAA-MM-DDTHH:MM" (horário local, sem fuso).
@@ -47,12 +47,32 @@ function validarDadosBasicos({ salaId, titulo, responsavel, inicio, fim }) {
   }
 }
 
+// Diz se dois intervalos "AAAA-MM-DDTHH:MM" se sobrepõem; fim é exclusivo (10-11 e 11-12 não conflitam).
+// Regra: ver docs/especificacao.md, Parte A
+function haSobreposicao(inicioA, fimA, inicioB, fimB) {
+  return inicioA < fimB && fimA > inicioB;
+}
+
+// Lança ErroConflito se a sala já tem reserva sobreposta ao intervalo pedido.
+function validarConflito({ sala, inicio, fim, reservas }) {
+  // Texto definido pela ux; com várias em conflito, vale a que começa primeiro.
+  const ocupada = reservas
+    .filter((r) => r.salaId === sala.id && haSobreposicao(inicio, fim, r.inicio, r.fim))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
+  if (!ocupada) return;
+  const [, mes, dia] = ocupada.inicio.slice(0, 10).split('-');
+  throw new ErroConflito(
+    `A ${sala.nome} já está reservada em ${dia}/${mes} das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário ou outra sala.`
+  );
+}
+
 // Cria uma reserva e devolve o registro salvo.
 function criarReserva(dados) {
   validarDadosBasicos(dados);
   const sala = buscarSala(dados.salaId); // lança 404 se a sala não existe
 
   const db = store.ler();
+  validarConflito({ sala, inicio: dados.inicio, fim: dados.fim, reservas: db.reservas });
   const proximoId = db.reservas.reduce((max, r) => Math.max(max, r.id), 0) + 1;
 
   const reserva = {
@@ -69,4 +89,4 @@ function criarReserva(dados) {
   return reserva;
 }
 
-module.exports = { criarReserva, listarReservas };
+module.exports = { criarReserva, haSobreposicao, listarReservas };
