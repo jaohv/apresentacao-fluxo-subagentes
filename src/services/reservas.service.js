@@ -55,12 +55,14 @@ function haSobreposicao(inicioA, fimA, inicioB, fimB) {
 
 // Lança ErroConflito se a sala já tem reserva sobreposta ao intervalo pedido.
 function validarConflito({ sala, inicio, fim, reservas }) {
-  const ocupada = reservas.find(
-    (r) => r.salaId === sala.id && haSobreposicao(inicio, fim, r.inicio, r.fim)
-  );
+  // Texto definido pela ux; com várias em conflito, vale a que começa primeiro.
+  const ocupada = reservas
+    .filter((r) => r.salaId === sala.id && haSobreposicao(inicio, fim, r.inicio, r.fim))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))[0];
   if (!ocupada) return;
+  const [, mes, dia] = ocupada.inicio.slice(0, 10).split('-');
   throw new ErroConflito(
-    `A ${sala.nome} já está reservada das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário.`
+    `A ${sala.nome} já está reservada em ${dia}/${mes} das ${ocupada.inicio.slice(11)} às ${ocupada.fim.slice(11)}. Escolha outro horário ou outra sala.`
   );
 }
 

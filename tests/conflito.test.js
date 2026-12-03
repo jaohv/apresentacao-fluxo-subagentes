@@ -64,7 +64,7 @@ test('[Parte A, A4] dado conflito quando a API recusa então a mensagem diz sala
   await reservar(reservaBase);
   const resposta = await reservar({ ...reservaBase, inicio: '2026-12-10T09:30', fim: '2026-12-10T10:30' });
   const corpo = await resposta.json();
-  assert.match(corpo.erro || corpo.mensagem, /já está reservada das 09:00 às 10:00\. Escolha outro horário\./);
+  assert.match(corpo.erro || corpo.mensagem, /A Sala Guaíba já está reservada em 10\/12 das 09:00 às 10:00\. Escolha outro horário ou outra sala\./);
 });
 
 test('[Parte A, borda] reserva que contém outra por inteiro é recusada', async () => {
