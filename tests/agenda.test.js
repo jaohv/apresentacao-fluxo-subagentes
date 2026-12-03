@@ -31,7 +31,7 @@ function gravarReservas(reservas) {
   store.salvar(db);
 }
 
-test('[Parte B] dado reservas em dias e salas diferentes, quando consulta a agenda, então vem só a sala e o dia pedidos em ordem', async () => {
+test('[Parte B, critério 1] dado reservas em dias e salas diferentes, quando consulta a agenda, então vem só a sala e o dia pedidos em ordem', async () => {
   gravarReservas([
     { salaId: 1, inicio: '2030-05-10T14:00', fim: '2030-05-10T15:00' },
     { salaId: 1, inicio: '2030-05-10T09:00', fim: '2030-05-10T10:00' },
@@ -44,7 +44,7 @@ test('[Parte B] dado reservas em dias e salas diferentes, quando consulta a agen
   assert.deepEqual(corpo.reservas.map((r) => r.inicio), ['2030-05-10T09:00', '2030-05-10T14:00']);
 });
 
-test('[Parte B] dado dia sem reservas, quando consulta a agenda, então vem lista vazia', async () => {
+test('[Parte B, critério 2] dado dia sem reservas, quando consulta a agenda, então vem lista vazia', async () => {
   const resposta = await fetch(`${base}/salas/1/agenda?data=2030-01-01`);
   const corpo = await resposta.json();
   assert.equal(resposta.status, 200);
@@ -56,7 +56,7 @@ test('[Parte B] dado sala inexistente, quando consulta a agenda, então 404', as
   assert.equal(resposta.status, 404);
 });
 
-test('[Parte B] dado data ausente ou inválida, quando consulta a agenda, então 400', async () => {
+test('[Parte B, critério 4] dado data ausente ou inválida, quando consulta a agenda, então 400', async () => {
   const semData = await fetch(`${base}/salas/1/agenda`);
   const invalida = await fetch(`${base}/salas/1/agenda?data=10/05/2030`);
   assert.equal(semData.status, 400);
